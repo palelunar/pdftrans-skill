@@ -88,7 +88,7 @@ def main():
     args = [a for a in args if not a.startswith('--')]
 
     src = args[0]
-    out = args[1] if len(args) > 1 else re.sub(r'\.pdf$', '_中文版.pdf', src)
+    out = args[1] if len(args) > 1 else re.sub(r'\.pdf$', '_translated.pdf', src)
     base = os.path.dirname(os.path.abspath(src)) or '.'
     refpath = os.path.join(base, '_allblocks.json')
     sys.path.insert(0, base)

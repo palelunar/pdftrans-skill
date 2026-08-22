@@ -2,7 +2,7 @@
 
 # pdftrans — In-place PDF translation Skill (preserve images & layout)
 
-Translate English text in a PDF **in place** into Chinese (or another language) — images, vector graphics, tables and layout stay untouched. Distilled from a complete PDF translation workflow: the pitfalls and reusable scripts are captured as a skill to cut repeated trial-and-error and token cost on similar tasks.
+Translate text in a PDF **in place** into another language — any source/target language pair (e.g. English→Chinese, Chinese→English). Images, vector graphics, tables and layout stay untouched. Distilled from a complete PDF translation workflow: the pitfalls and reusable scripts are captured as a skill to cut repeated trial-and-error and token cost on similar tasks.
 
 ## Repository layout
 
@@ -71,8 +71,8 @@ python pdftrans.py paper.pdf --dump
 # 2. Write translations: copy translations_template.py to translations.py, fill in PARA / SPAN / RECT
 
 # 3. Rebuild + verify
-python pdftrans.py paper.pdf paper_中文版.pdf
-python verify.py paper.pdf paper_中文版.pdf
+python pdftrans.py paper.pdf paper_translated.pdf
+python verify.py paper.pdf paper_translated.pdf
 ```
 
 - Dependency: `pip install pymupdf`; Chinese fonts on Windows (simsun.ttc / simhei.ttf), other platforms via `PDFTRANS_SIMSUN` / `PDFTRANS_SIMHEI` env vars.

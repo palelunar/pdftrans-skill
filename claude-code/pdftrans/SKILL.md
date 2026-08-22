@@ -1,6 +1,6 @@
 ---
 name: pdftrans
-description: "将 PDF 翻译成中文（或其他语言）并在原位置替换文本，保留图片、矢量图、表格与版式。适用于 Claude Code 与 opencode（Anthropic Agent Skills 格式，两者通用）。用户要求'翻译 PDF / 把论文翻成中文 / 中文版 PDF / 保留格式翻译 / 不改变图片的翻译'时使用。流程：PyMuPDF 提取结构 → 生成译文数据 → 原位涂抹+重绘中文，内置 LaTeX Type1 小字号字体保护（全量重绘）与验证。若只是提取文字、转 docx、或做讲解稿/总结（无 PDF 翻译需求），不要使用本 skill。"
+description: "将 PDF 中的文本在原位置替换为另一种语言（不限源语言/目标语言，如英译中、中译英），保留图片、矢量图、表格与版式。适用于 Claude Code 与 opencode（Anthropic Agent Skills 格式，两者通用）。用户要求'翻译 PDF / 把论文翻成另一种语言 / 中文版 PDF / 保留格式翻译 / 不改变图片的翻译'时使用。流程：PyMuPDF 提取结构 → 生成译文数据 → 原位涂抹+重绘，内置 LaTeX Type1 小字号字体保护（全量重绘）与验证。若只是提取文字、转 docx、或做讲解稿/总结（无 PDF 翻译需求），不要使用本 skill。"
 ---
 
 # PDF 翻译（保留图片与版式）
@@ -8,7 +8,7 @@ description: "将 PDF 翻译成中文（或其他语言）并在原位置替换�
 > 本 skill 为 Anthropic Agent Skills 格式，**Claude Code 与 opencode 通用**。
 > 安装：Claude Code → `~/.claude/skills/pdftrans/`；opencode → `~/.config/opencode/skill/pdftrans/`（或项目 `.opencode/skill/pdftrans/`）。
 
-把 PDF 的英文文本原位替换为中文，图片/矢量图/表格规则线/版式一律不动。产出与原文同目录的 `*_中文版.pdf`。
+把 PDF 中的文本**原位替换**为另一种语言（不限源语言/目标语言，如英文→中文），图片/矢量图/表格规则线/版式一律不动。产出与原文同目录的翻译版 PDF（默认 `*_translated.pdf`）。
 
 ## 环境检查（先做，别假设）
 

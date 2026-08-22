@@ -2,7 +2,7 @@
 
 # pdftrans — PDF 原位翻译 Skill（保留图片与版式）
 
-把 PDF 的英文文本**在原位置替换**为中文（或其他语言），图片、矢量图、表格、版式一律不动。
+把 PDF 中的文本**在原位置替换**为另一种语言（不限源语言/目标语言，如英译中、中译英），图片、矢量图、表格、版式一律不动。
 沉淀自一次完整的论文翻译实践，把踩过的坑与可复用脚本固化成 skill，减少同类任务的重复试错与 token 消耗。
 
 ## 仓库结构
@@ -74,8 +74,8 @@ python pdftrans.py paper.pdf --dump
 # 2. 编写译文：复制 translations_template.py 为 translations.py，填 PARA/SPAN/RECT 三个字典
 
 # 3. 重建 + 验证
-python pdftrans.py paper.pdf paper_中文版.pdf
-python verify.py paper.pdf paper_中文版.pdf
+python pdftrans.py paper.pdf paper_translated.pdf
+python verify.py paper.pdf paper_translated.pdf
 ```
 
 - 依赖：`pip install pymupdf`；Windows 中文字体（宋体 simsun.ttc / 黑体 simhei.ttf），其它平台可用 `PDFTRANS_SIMSUN` / `PDFTRANS_SIMHEI` 环境变量指定。
