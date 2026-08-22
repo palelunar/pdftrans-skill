@@ -40,6 +40,31 @@ Claude Code 与 opencode 的 skill 采用**同一种格式**（Anthropic Agent S
 
 ## 安装
 
+### 一键安装（推荐）
+
+克隆仓库后运行对应平台的安装脚本，它会自动检测各工具的 skill 目录并复制正确的子文件夹：
+
+```bash
+git clone https://github.com/palelunar/pdftrans-skill.git
+cd pdftrans-skill
+
+# macOS / Linux / WSL
+./install.sh                        # 安装到所有检测到的工具
+./install.sh claude                 # 仅 Claude Code
+./install.sh opencode               # 仅 opencode
+./install.sh dsh /path/to/deepseek-harness
+
+# Windows（PowerShell）
+.\install.ps1                       # 安装到所有检测到的工具
+.\install.ps1 -Tool claude
+.\install.ps1 -Tool opencode
+.\install.ps1 -Tool dsh -HarnessPath C:\path\to\deepseek-harness
+```
+
+重启对应工具的会话后，直接用自然语言说"翻译这个 PDF"即可——模型会自动匹配并调用 `pdftrans`。
+
+### 手动安装
+
 ### Claude Code
 
 ```bash
