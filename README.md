@@ -1,42 +1,41 @@
-# pdftrans — PDF 原位翻译 Skill（保留图片与版式）
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-把 PDF 的英文文本**在原位置替换**为中文（或其他语言），图片、矢量图、表格、版式一律不动。
-沉淀自一次完整的论文翻译实践（GoogLeNet 论文），把踩过的坑与可复用脚本固化成 skill，减少同类任务的重复试错与 token 消耗。
+# pdftrans — In-place PDF translation Skill (preserve images & layout)
 
-## 仓库结构
+Translate English text in a PDF **in place** into Chinese (or another language) — images, vector graphics, tables and layout stay untouched. Distilled from a complete PDF translation workflow: the pitfalls and reusable scripts are captured as a skill to cut repeated trial-and-error and token cost on similar tasks.
 
-本仓库按运行环境分两个子文件夹，各自是一个完整可安装的 skill：
+## Repository layout
+
+Two subfolders, one per runtime, each a complete installable skill:
 
 ```
 pdftrans-skill/
-├── claude-code/                    # Anthropic Agent Skills 格式 —— Claude Code 与 opencode 通用
+├── claude-code/                    # Anthropic Agent Skills format — works with both Claude Code and opencode
 │   └── pdftrans/
-│       ├── SKILL.md                # name/description frontmatter + 流程/踩坑清单
+│       ├── SKILL.md                # name/description frontmatter + workflow & pitfalls
 │       └── scripts/
-│           ├── pdftrans.py         # 重建主脚本（结构导出/自动重绘/校验/绘制）
-│           ├── translations_template.py  # 译文数据结构模板（PARA/SPAN/RECT）
-│           └── verify.py           # 自动验证（图片/数字/重叠/墨迹/残留英文）
-└── deepseek-harness/               # DeepSeek Harness 专用
+│           ├── pdftrans.py         # main rebuild script (dump / auto-redraw / verify / draw)
+│           ├── translations_template.py  # translation data template (PARA / SPAN / RECT)
+│           └── verify.py           # automated checks (images / numbers / overlaps / ink / leftovers)
+└── deepseek-harness/               # DeepSeek Harness specific
     └── pdftrans/
         ├── SKILL.md
-        └── scripts/（同上三个脚本）
+        └── scripts/ (same three scripts)
 ```
 
-> 说明：`claude-code/` 与 `deepseek-harness/` 中的 `SKILL.md` 略有差异——
-> 前者按 Anthropic Agent Skills 规范编写，Claude Code 与 opencode 通用；
-> 后者面向 DeepSeek Harness 的 skill 加载机制。`scripts/` 完全相同。
+> Note: the `SKILL.md` files differ slightly — `claude-code/` follows the Anthropic Agent Skills spec (shared by Claude Code and opencode); `deepseek-harness/` targets the DeepSeek Harness skill loader. The `scripts/` are identical.
 
-## 格式说明
+## Format note
 
-Claude Code 与 opencode 的 skill 采用**同一种格式**（Anthropic Agent Skills）：
+Claude Code and opencode use the **same skill format** (Anthropic Agent Skills):
 
-- 一个目录 = 一个 skill，目录名即 skill 名
-- 入口文件 `SKILL.md`：YAML frontmatter（`name` / `description`）+ Markdown 正文
-- 可带 `scripts/`、`references/` 等子目录，按需读取，不占用上下文
+- one directory = one skill, named after the directory
+- entry file `SKILL.md`: YAML frontmatter (`name` / `description`) + Markdown body
+- optional `scripts/`, `references/` subdirectories, read on demand (keeps context lean)
 
-因此 `claude-code/pdftrans/` 一份即可同时安装到两个工具。
+So `claude-code/pdftrans/` alone can be installed into both tools.
 
-## 安装
+## Installation
 
 ### Claude Code
 
@@ -52,33 +51,33 @@ mkdir -p ~/.config/opencode/skill
 cp -r claude-code/pdftrans ~/.config/opencode/skill/
 ```
 
-（或放入项目级 `.opencode/skill/pdftrans/`，仅该项目生效。）
+(Or place it under a project-level `.opencode/skill/pdftrans/` to scope it to that project.)
 
-### DeepSeek Harness（DSH）
+### DeepSeek Harness (DSH)
 
 ```bash
 cp -r deepseek-harness/pdftrans <harness-checkout>/.agents/skills/
-# 新会话（或重启 harness）后 skill catalog 才会索引到它
+# Takes effect in a new session (or after restarting the harness)
 ```
 
-## 使用
+## Usage
 
-把 skill 里的脚本放到**待翻译 PDF 同目录**，三步完成：
+Put the scripts next to the PDF to translate, then three steps:
 
 ```bash
-# 1. 导出结构参考（据此编写 translations.py，脚本会校验键与原文）
+# 1. Dump the structure reference (then write translations.py; the script validates keys against it)
 python pdftrans.py paper.pdf --dump
 
-# 2. 编写译文：复制 translations_template.py 为 translations.py，填 PARA/SPAN/RECT 三个字典
+# 2. Write translations: copy translations_template.py to translations.py, fill in PARA / SPAN / RECT
 
-# 3. 重建 + 验证
+# 3. Rebuild + verify
 python pdftrans.py paper.pdf paper_中文版.pdf
 python verify.py paper.pdf paper_中文版.pdf
 ```
 
-- 依赖：`pip install pymupdf`；Windows 中文字体（宋体 simsun.ttc / 黑体 simhei.ttf），其它平台可用 `PDFTRANS_SIMSUN` / `PDFTRANS_SIMHEI` 环境变量指定。
-- 关键能力：LaTeX Type1 小字号字体（CMR6/CMSY6/CMMI6）自动保护（全量重绘），`--redraw-pages` 可手动指定，`--no-redraw` 可关闭。
-- 详细流程、12 条踩坑清单、术语约定见各 `SKILL.md`。
+- Dependency: `pip install pymupdf`; Chinese fonts on Windows (simsun.ttc / simhei.ttf), other platforms via `PDFTRANS_SIMSUN` / `PDFTRANS_SIMHEI` env vars.
+- Key feature: automatic protection for LaTeX Type1 small-size fonts (CMR6/CMSY6/CMMI6) via full redraw; override with `--redraw-pages`, disable with `--no-redraw`.
+- Detailed workflow, 12 pitfalls, and terminology conventions: see each `SKILL.md`.
 
 ## License
 
