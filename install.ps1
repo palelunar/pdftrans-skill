@@ -1,8 +1,12 @@
-﻿# pdftrans-skill 一键安装脚本 (Windows PowerShell)
-# 用法:
-#   .\install.ps1                 # 安装到所有能检测到的工具
-#   .\install.ps1 -Tool claude    # 仅 Claude Code
-#   .\install.ps1 -Tool opencode  # 仅 opencode
+# pdftrans-skill installer (Windows PowerShell)
+#
+# Usage 1 (recommended, one-liner remote install) - copy & run in PowerShell:
+#   irm https://raw.githubusercontent.com/palelunar/pdftrans-skill/main/install.ps1 | iex
+#
+# Usage 2 (local script, per-tool selection):
+#   .\install.ps1                        # install into every detected tool
+#   .\install.ps1 -Tool claude           # Claude Code only
+#   .\install.ps1 -Tool opencode         # opencode only
 #   .\install.ps1 -Tool dsh -HarnessPath C:\path\to\deepseek-harness
 param(
     [ValidateSet('all', 'claude', 'opencode', 'dsh')]
@@ -11,36 +15,55 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$RepoDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$ClaudeSrc = Join-Path $RepoDir 'claude-code\pdftrans'
-$DshSrc    = Join-Path $RepoDir 'deepseek-harness\pdftrans'
+
+# ---- Locate sources: local script uses the repo copy; remote (irm|iex) mode clones on the fly ----
+$ScriptPath = $MyInvocation.MyCommand.Path
+$LocalSrc1 = $null; $LocalSrc2 = $null; $TmpClone = $null
+if ($ScriptPath) {
+    $ScriptDir = Split-Path -Parent $ScriptPath
+    $LocalSrc1 = Join-Path $ScriptDir 'claude-code\pdftrans'
+    $LocalSrc2 = Join-Path $ScriptDir 'deepseek-harness\pdftrans'
+} else {
+    $TmpClone = Join-Path $env:TEMP ('pdftrans-install-' + [guid]::NewGuid().ToString('N'))
+    Write-Host '[install] remote mode: downloading skill repo...' -ForegroundColor Cyan
+    git clone --depth 1 https://github.com/palelunar/pdftrans-skill.git $TmpClone
+    if ($LASTEXITCODE -ne 0) { throw 'Download failed. Check your network/proxy and retry, or use local script mode.' }
+    $LocalSrc1 = Join-Path $TmpClone 'claude-code\pdftrans'
+    $LocalSrc2 = Join-Path $TmpClone 'deepseek-harness\pdftrans'
+}
+
 $installed = $false
 
 function Install-Into([string]$Src, [string]$DstDir, [string]$ToolName) {
-    if (-not (Test-Path $Src)) { Write-Warning "找不到源目录 $Src，跳过"; return }
+    if (-not (Test-Path $Src)) { Write-Warning "Source dir not found: $Src (skipped)"; return }
     New-Item -ItemType Directory -Force -Path $DstDir | Out-Null
     $dst = Join-Path $DstDir 'pdftrans'
     if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
     Copy-Item $Src $dst -Recurse -Force
-    Write-Host "[install] $ToolName -> $dst (已安装，重启会话生效)" -ForegroundColor Green
+    Write-Host "[install] $ToolName -> $dst (installed; takes effect after restarting the session)" -ForegroundColor Green
     $script:installed = $true
 }
 
-switch ($Tool) {
-    'claude'   { Install-Into $ClaudeSrc "$HOME\.claude\skills" 'Claude Code' }
-    'opencode' { Install-Into $ClaudeSrc "$HOME\.config\opencode\skill" 'opencode' }
-    'dsh' {
-        if (-not $HarnessPath) { throw '请提供 -HarnessPath <deepseek-harness checkout 路径> 或设置环境变量 DSH_HOME' }
-        Install-Into $DshSrc (Join-Path $HarnessPath '.agents\skills') 'DeepSeek Harness'
+try {
+    switch ($Tool) {
+        'claude'   { Install-Into $LocalSrc1 "$HOME\.claude\skills" 'Claude Code' }
+        'opencode' { Install-Into $LocalSrc1 "$HOME\.config\opencode\skill" 'opencode' }
+        'dsh' {
+            if (-not $HarnessPath) { throw 'Provide -HarnessPath <deepseek-harness checkout path> or set env var DSH_HOME' }
+            Install-Into $LocalSrc2 (Join-Path $HarnessPath '.agents\skills') 'DeepSeek Harness'
+        }
+        default {
+            if (Test-Path "$HOME\.claude") { Install-Into $LocalSrc1 "$HOME\.claude\skills" 'Claude Code' }
+            if (Test-Path "$HOME\.config\opencode") { Install-Into $LocalSrc1 "$HOME\.config\opencode\skill" 'opencode' }
+            if ($HarnessPath -and (Test-Path $HarnessPath)) { Install-Into $LocalSrc2 (Join-Path $HarnessPath '.agents\skills') 'DeepSeek Harness' }
+            if (-not $installed) { Write-Warning 'No supported tool directories detected. Local mode: .\install.ps1 -Tool claude | opencode | dsh -HarnessPath <path>' }
+        }
     }
-    default {
-        if (Test-Path "$HOME\.claude") { Install-Into $ClaudeSrc "$HOME\.claude\skills" 'Claude Code' }
-        if (Test-Path "$HOME\.config\opencode") { Install-Into $ClaudeSrc "$HOME\.config\opencode\skill" 'opencode' }
-        if ($HarnessPath -and (Test-Path $HarnessPath)) { Install-Into $DshSrc (Join-Path $HarnessPath '.agents\skills') 'DeepSeek Harness' }
-        if (-not $installed) { Write-Warning '未检测到已安装的工具目录。可用: .\install.ps1 -Tool claude | opencode | dsh -HarnessPath <路径>' }
-    }
+}
+finally {
+    if ($TmpClone -and (Test-Path $TmpClone)) { Remove-Item $TmpClone -Recurse -Force }
 }
 
 if ($installed) {
-    Write-Host "[install] 完成。重启对应工具的会话后，用自然语言说“翻译这个 PDF”即可自动调用 pdftrans。" -ForegroundColor Green
+    Write-Host "[install] Done. Restart the tool's session, then say it in natural language (e.g. \"translate this PDF\") and pdftrans will be picked up automatically." -ForegroundColor Green
 }

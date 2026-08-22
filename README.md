@@ -37,9 +37,27 @@ So `claude-code/pdftrans/` alone can be installed into both tools.
 
 ## Installation
 
-### One-command install (recommended)
+### One-liner (recommended)
 
-Clone the repo, then run the installer for your platform — it detects each tool's skill directory and copies the right subfolder for you:
+Copy and run in your terminal — **no clone needed**. The script downloads the repo on the fly, detects each tool's skill directory and copies the right subfolder for you:
+
+**Windows (PowerShell)**
+
+```powershell
+irm https://raw.githubusercontent.com/palelunar/pdftrans-skill/main/install.ps1 | iex
+```
+
+**macOS / Linux / WSL**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/palelunar/pdftrans-skill/main/install.sh | bash
+```
+
+Installs into every detected tool (Claude Code / opencode / DeepSeek Harness). Restart the session of the tool you installed into, then just say it in natural language ("translate this PDF") — the model picks up `pdftrans` automatically.
+
+To install into one specific tool (or to pass a DeepSeek Harness path), clone the repo and use the local scripts below.
+
+### Local scripts (per-tool selection)
 
 ```bash
 git clone https://github.com/palelunar/pdftrans-skill.git
@@ -57,8 +75,6 @@ cd pdftrans-skill
 .\install.ps1 -Tool opencode
 .\install.ps1 -Tool dsh -HarnessPath C:\path\to\deepseek-harness
 ```
-
-Restart the session of the tool you installed into, then just say it in natural language ("translate this PDF") — the model picks up `pdftrans` automatically.
 
 ### Manual install
 
