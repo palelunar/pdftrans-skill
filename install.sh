@@ -6,6 +6,7 @@
 #
 # Usage 2 (local script, per-tool selection):
 #   ./install.sh                        # install into every detected tool
+#   ./install.sh codex                  # Codex only
 #   ./install.sh claude                 # Claude Code only
 #   ./install.sh opencode               # opencode only
 #   ./install.sh dsh /path/to/deepseek-harness
@@ -14,7 +15,7 @@ set -euo pipefail
 say()  { printf '\033[1;32m[install]\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m[warn]\033[0m %s\n' "$*"; }
 
-# ---- Locate sources: local script uses the repo copy; remote (curl|bash) mode clones on the fly ----
+# ---- Locate sources: local script uses the repo copy; remote (curl|bash) mode downloads a GitHub archive ----
 SRC1=""; SRC2=""; TMP_DIR=""
 if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
     REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -24,10 +25,13 @@ else
     TMP_DIR="$(mktemp -d)"
     trap 'rm -rf "$TMP_DIR"' EXIT
     say "remote mode: downloading skill repo..."
-    git clone --depth 1 https://github.com/palelunar/pdftrans-skill.git "$TMP_DIR" \
+    curl -fsSL https://github.com/palelunar/pdftrans-skill/archive/refs/heads/main.tar.gz -o "$TMP_DIR/repo.tar.gz" \
         || { warn "Download failed. Check your network/proxy and retry, or use local script mode."; exit 1; }
-    SRC1="$TMP_DIR/claude-code/pdftrans"
-    SRC2="$TMP_DIR/deepseek-harness/pdftrans"
+    tar -xzf "$TMP_DIR/repo.tar.gz" -C "$TMP_DIR" \
+        || { warn "Could not unpack the downloaded archive. Retry, or use local script mode."; exit 1; }
+    REPO_DIR="$TMP_DIR/pdftrans-skill-main"
+    SRC1="$REPO_DIR/claude-code/pdftrans"
+    SRC2="$REPO_DIR/deepseek-harness/pdftrans"
 fi
 
 installed=0
@@ -42,7 +46,9 @@ install_into() { # $1=source dir $2=target parent dir $3=tool name
     installed=1
 }
 
-if [ "$#" -ge 1 ] && [ "$1" = "claude" ]; then
+if [ "$#" -ge 1 ] && [ "$1" = "codex" ]; then
+    install_into "$SRC1" "$HOME/.agents/skills" "Codex"
+elif [ "$#" -ge 1 ] && [ "$1" = "claude" ]; then
     install_into "$SRC1" "$HOME/.claude/skills" "Claude Code"
 elif [ "$#" -ge 1 ] && [ "$1" = "opencode" ]; then
     install_into "$SRC1" "$HOME/.config/opencode/skill" "opencode"
@@ -50,10 +56,11 @@ elif [ "$#" -ge 1 ] && [ "$1" = "dsh" ]; then
     [ "$#" -ge 2 ] || { echo "Usage: ./install.sh dsh <deepseek-harness-checkout-path>"; exit 1; }
     install_into "$SRC2" "${2%/}/.agents/skills" "DeepSeek Harness"
 else
+    { [ -d "$HOME/.codex" ] || [ -d "$HOME/.agents" ]; } && install_into "$SRC1" "$HOME/.agents/skills" "Codex"
     [ -d "$HOME/.claude" ] && install_into "$SRC1" "$HOME/.claude/skills" "Claude Code"
     [ -d "$HOME/.config/opencode" ] && install_into "$SRC1" "$HOME/.config/opencode/skill" "opencode"
     [ -n "${DSH_HOME:-}" ] && [ -d "$DSH_HOME" ] && install_into "$SRC2" "$DSH_HOME/.agents/skills" "DeepSeek Harness"
-    [ "$installed" -eq 0 ] && warn "No supported tool directories detected. Local mode: ./install.sh claude | opencode | dsh <path>"
+    [ "$installed" -eq 0 ] && warn "No supported tool directories detected. Local mode: ./install.sh codex | claude | opencode | dsh <path>"
 fi
 
 if [ "$installed" -eq 1 ]; then

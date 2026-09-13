@@ -11,29 +11,33 @@ Two subfolders, one per runtime, each a complete installable skill:
 ```
 pdftrans-skill/
 ├── claude-code/                    # Anthropic Agent Skills format — works with both Claude Code and opencode
-│   └── pdftrans/
-│       ├── SKILL.md                # name/description frontmatter + workflow & pitfalls
+│   └── pdftrans/                    # Also used by Codex (Open Agent Skills format)
+│       ├── SKILL.md                # name/description frontmatter + workflow, decision tree, error table & pitfalls
 │       └── scripts/
-│           ├── pdftrans.py         # main rebuild script (dump / auto-redraw / verify / draw)
-│           ├── translations_template.py  # translation data template (PARA / SPAN / RECT)
-│           └── verify.py           # automated checks (images / numbers / overlaps / ink / leftovers)
+│           ├── pdftrans.py         # main script (--dump structure / --plan auto-classify / --show block / rebuild / auto-redraw)
+│           ├── translations_template.py  # translation data format doc (JSONL-first, legacy translations.py compatible)
+│           └── verify.py           # automated checks (summary output / --pages incremental / report file)
 └── deepseek-harness/               # DeepSeek Harness specific
     └── pdftrans/
         ├── SKILL.md
         └── scripts/ (same three scripts)
 ```
 
-> Note: the `SKILL.md` files differ slightly — `claude-code/` follows the Anthropic Agent Skills spec (shared by Claude Code and opencode); `deepseek-harness/` targets the DeepSeek Harness skill loader. The `scripts/` are identical.
+> Note: the `SKILL.md` files are written per platform spec and are **not interchangeable** —
+> `claude-code/` follows the Anthropic Agent Skills spec (frontmatter with `name`/`description` only,
+> body includes installation locations) and works with Codex, Claude Code, and opencode;
+> `deepseek-harness/` targets the DeepSeek Harness skill loader (same two frontmatter fields,
+> no Claude-specific install notes in the body). The `scripts/` are identical.
 
 ## Format note
 
-Claude Code and opencode use the **same skill format** (Anthropic Agent Skills):
+Codex, Claude Code and opencode use the same **Open Agent Skills** directory format:
 
 - one directory = one skill, named after the directory
 - entry file `SKILL.md`: YAML frontmatter (`name` / `description`) + Markdown body
 - optional `scripts/`, `references/` subdirectories, read on demand (keeps context lean)
 
-So `claude-code/pdftrans/` alone can be installed into both tools.
+So `claude-code/pdftrans/` alone can be installed into all three tools.
 
 ## Installation
 
@@ -53,7 +57,7 @@ irm https://raw.githubusercontent.com/palelunar/pdftrans-skill/main/install.ps1 
 curl -fsSL https://raw.githubusercontent.com/palelunar/pdftrans-skill/main/install.sh | bash
 ```
 
-Installs into every detected tool (Claude Code / opencode / DeepSeek Harness). Restart the session of the tool you installed into, then just say it in natural language ("translate this PDF") — the model picks up `pdftrans` automatically.
+Installs into every detected tool (Codex / Claude Code / opencode / DeepSeek Harness). For Codex, it installs to `~/.agents/skills/pdftrans/`, the standard user-scope skill directory. Restart the session of the tool you installed into, then just say it in natural language ("translate this PDF") — the model picks up `pdftrans` automatically.
 
 To install into one specific tool (or to pass a DeepSeek Harness path), clone the repo and use the local scripts below.
 
@@ -65,18 +69,27 @@ cd pdftrans-skill
 
 # macOS / Linux / WSL
 ./install.sh                        # install into every detected tool
+./install.sh codex                  # Codex only
 ./install.sh claude                 # Claude Code only
 ./install.sh opencode               # opencode only
 ./install.sh dsh /path/to/deepseek-harness
 
 # Windows (PowerShell)
 .\install.ps1                       # install into every detected tool
+.\install.ps1 -Tool codex
 .\install.ps1 -Tool claude
 .\install.ps1 -Tool opencode
 .\install.ps1 -Tool dsh -HarnessPath C:\path\to\deepseek-harness
 ```
 
 ### Manual install
+
+### Codex
+
+```bash
+mkdir -p ~/.agents/skills
+cp -r claude-code/pdftrans ~/.agents/skills/
+```
 
 ### Claude Code
 
@@ -103,22 +116,27 @@ cp -r deepseek-harness/pdftrans <harness-checkout>/.agents/skills/
 
 ## Usage
 
-Put the scripts next to the PDF to translate, then three steps:
+Put the scripts next to the PDF to translate, then four steps (from step 2 on, the agent just fills in translations line by line):
 
 ```bash
-# 1. Dump the structure reference (then write translations.py; the script validates keys against it)
+# 1. Dump the structure: _digest.txt (one line per block — read this for decisions) + _allblocks.json (script self-check)
 python pdftrans.py paper.pdf --dump
 
-# 2. Write translations: copy translations_template.py to translations.py, fill in PARA / SPAN / RECT
+# 2. Auto-classify: plan.jsonl (one item per line: key + suggested type + source text) + _skipped.txt (auto-skipped blocks with reasons)
+python pdftrans.py paper.pdf --plan
 
-# 3. Rebuild + verify
+# 3. Translate: fill each line's "dst" field; optionally split pages into translations/p001.jsonl etc. and work in batches
+#    (inspect any block in full with: python pdftrans.py paper.pdf --show <page> <block-seq>)
+
+# 4. Rebuild + verify (use --pages 3-5 to check only the current batch; details go to _verify_report.txt)
 python pdftrans.py paper.pdf paper_translated.pdf
 python verify.py paper.pdf paper_translated.pdf
 ```
 
+- Translation format: JSONL, one JSON object per line (PARA block reflow / SPAN in-place / RECT custom rect); a bad line only affects that line. Legacy `translations.py` (PARA/SPAN/RECT dicts) is still merged automatically when present.
 - Dependency: `pip install pymupdf`; Chinese fonts on Windows (simsun.ttc / simhei.ttf), other platforms via `PDFTRANS_SIMSUN` / `PDFTRANS_SIMHEI` env vars.
 - Key feature: automatic protection for LaTeX Type1 small-size fonts (CMR6/CMSY6/CMMI6) via full redraw; override with `--redraw-pages`, disable with `--no-redraw`.
-- Detailed workflow, 12 pitfalls, and terminology conventions: see each `SKILL.md`.
+- Detailed workflow, classification decision tree, error-fix table, 13 pitfalls, and terminology conventions: see each `SKILL.md`.
 
 ## License
 

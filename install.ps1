@@ -5,18 +5,19 @@
 #
 # Usage 2 (local script, per-tool selection):
 #   .\install.ps1                        # install into every detected tool
+#   .\install.ps1 -Tool codex            # Codex only
 #   .\install.ps1 -Tool claude           # Claude Code only
 #   .\install.ps1 -Tool opencode         # opencode only
 #   .\install.ps1 -Tool dsh -HarnessPath C:\path\to\deepseek-harness
 param(
-    [ValidateSet('all', 'claude', 'opencode', 'dsh')]
+    [ValidateSet('all', 'codex', 'claude', 'opencode', 'dsh')]
     [string]$Tool = 'all',
     [string]$HarnessPath = $env:DSH_HOME
 )
 
 $ErrorActionPreference = 'Stop'
 
-# ---- Locate sources: local script uses the repo copy; remote (irm|iex) mode clones on the fly ----
+# ---- Locate sources: local script uses the repo copy; remote (irm|iex) mode downloads a GitHub archive ----
 $ScriptPath = $MyInvocation.MyCommand.Path
 $LocalSrc1 = $null; $LocalSrc2 = $null; $TmpClone = $null
 if ($ScriptPath) {
@@ -25,11 +26,15 @@ if ($ScriptPath) {
     $LocalSrc2 = Join-Path $ScriptDir 'deepseek-harness\pdftrans'
 } else {
     $TmpClone = Join-Path $env:TEMP ('pdftrans-install-' + [guid]::NewGuid().ToString('N'))
+    $RepoZip = Join-Path $TmpClone 'repo.zip'
     Write-Host '[install] remote mode: downloading skill repo...' -ForegroundColor Cyan
-    git clone --depth 1 https://github.com/palelunar/pdftrans-skill.git $TmpClone
-    if ($LASTEXITCODE -ne 0) { throw 'Download failed. Check your network/proxy and retry, or use local script mode.' }
-    $LocalSrc1 = Join-Path $TmpClone 'claude-code\pdftrans'
-    $LocalSrc2 = Join-Path $TmpClone 'deepseek-harness\pdftrans'
+    New-Item -ItemType Directory -Force -Path $TmpClone | Out-Null
+    Invoke-WebRequest -Uri 'https://github.com/palelunar/pdftrans-skill/archive/refs/heads/main.zip' -OutFile $RepoZip
+    Expand-Archive -LiteralPath $RepoZip -DestinationPath $TmpClone -Force
+    $RepoDir = Join-Path $TmpClone 'pdftrans-skill-main'
+    if (-not (Test-Path $RepoDir)) { throw 'Download failed. Check your network/proxy and retry, or use local script mode.' }
+    $LocalSrc1 = Join-Path $RepoDir 'claude-code\pdftrans'
+    $LocalSrc2 = Join-Path $RepoDir 'deepseek-harness\pdftrans'
 }
 
 $installed = $false
@@ -46,6 +51,7 @@ function Install-Into([string]$Src, [string]$DstDir, [string]$ToolName) {
 
 try {
     switch ($Tool) {
+        'codex'    { Install-Into $LocalSrc1 "$HOME\.agents\skills" 'Codex' }
         'claude'   { Install-Into $LocalSrc1 "$HOME\.claude\skills" 'Claude Code' }
         'opencode' { Install-Into $LocalSrc1 "$HOME\.config\opencode\skill" 'opencode' }
         'dsh' {
@@ -53,10 +59,11 @@ try {
             Install-Into $LocalSrc2 (Join-Path $HarnessPath '.agents\skills') 'DeepSeek Harness'
         }
         default {
+            if ((Test-Path "$HOME\.codex") -or (Test-Path "$HOME\.agents")) { Install-Into $LocalSrc1 "$HOME\.agents\skills" 'Codex' }
             if (Test-Path "$HOME\.claude") { Install-Into $LocalSrc1 "$HOME\.claude\skills" 'Claude Code' }
             if (Test-Path "$HOME\.config\opencode") { Install-Into $LocalSrc1 "$HOME\.config\opencode\skill" 'opencode' }
             if ($HarnessPath -and (Test-Path $HarnessPath)) { Install-Into $LocalSrc2 (Join-Path $HarnessPath '.agents\skills') 'DeepSeek Harness' }
-            if (-not $installed) { Write-Warning 'No supported tool directories detected. Local mode: .\install.ps1 -Tool claude | opencode | dsh -HarnessPath <path>' }
+            if (-not $installed) { Write-Warning 'No supported tool directories detected. Local mode: .\install.ps1 -Tool codex | claude | opencode | dsh -HarnessPath <path>' }
         }
     }
 }
