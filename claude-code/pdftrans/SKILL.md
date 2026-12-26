@@ -1,5 +1,6 @@
 ---
 name: pdftrans
+license: MITNC-1.0 (see LICENSE)
 description: "将 PDF 中的文本在原位置替换为另一种语言（不限源语言/目标语言，如英译中、中译英），保留图片、矢量图、表格与版式。适用于 Claude Code 与 opencode（Anthropic Agent Skills 格式，两者通用）。用户要求'翻译 PDF / 把论文翻成另一种语言 / 中文版 PDF / 保留格式翻译 / 不改变图片的翻译'时使用。流程：--dump 提取结构 → --plan 自动分类 → 逐行填译文(JSONL) → 原位涂抹+重绘，内置 LaTeX Type1 小字号字体保护（全量重绘）与验证。若只是提取文字、转 docx、或做讲解稿/总结（无 PDF 翻译需求），不要使用本 skill。"
 ---
 

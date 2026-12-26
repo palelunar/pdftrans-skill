@@ -139,6 +139,8 @@ python verify.py paper.pdf paper_translated.pdf
 - 关键能力：LaTeX Type1 小字号字体（CMR6/CMSY6/CMMI6）自动保护（全量重绘），`--redraw-pages` 可手动指定，`--no-redraw` 可关闭。
 - 详细流程、分类决策树、报错对照表、13 条踩坑清单、术语约定见各 `SKILL.md`。
 
-## License
+## 许可证
 
-MIT
+[MIT + NO CLAUDE 许可证（MITNC-1.0）](LICENSE)
+
+第 2 条排除对 Anthropic 及该条定义的其他主体的授权。独立用户可按第 2(c) 条选择使用的工具。

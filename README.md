@@ -140,4 +140,6 @@ python verify.py paper.pdf paper_translated.pdf
 
 ## License
 
-MIT
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)
+
+Section 2 excludes Anthropic and the other parties it defines. Independent users may use their chosen tools under Section 2(c).
