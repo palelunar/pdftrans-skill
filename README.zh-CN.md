@@ -4,9 +4,9 @@
 
 让智能体按段翻译论文，**Python 和 PyMuPDF** 负责把译文写回原页，尽量保留图表、公式和版式。
 
-标准版 2.0 承接原 Python Pro 工作流。Codex、Claude Code、opencode 和 DSH 共用一份 [pdftrans/](pdftrans/)，无需再按智能体选择目录。支持分批翻译、单份计划续译、表格单元格编辑、原译局部预览和成品链接检查。
+标准版 2.0 承接原 Python Pro 工作流。Codex、opencode 和 DSH 共用一份 [pdftrans/](pdftrans/)，无需再按智能体选择目录。支持分批翻译、单份计划续译、表格单元格编辑、原译局部预览和成品链接检查。
 
-[下载通用技能包](https://github.com/palelunar/pdftrans-skill/releases/download/v2.0.0/pdftrans-v2.0.0.zip) · [Rust Pro 版](https://github.com/palelunar/pdftrans-pro) · [更新记录](CHANGELOG.md)
+[下载通用技能包](https://github.com/palelunar/pdftrans-skill/releases/download/v2.0.1/pdftrans-v2.0.1.zip) · [Rust Pro 版](https://github.com/palelunar/pdftrans-pro) · [更新记录](CHANGELOG.md)
 
 ## 安装与升级
 
@@ -20,7 +20,7 @@ irm https://raw.githubusercontent.com/palelunar/pdftrans-skill/main/install.ps1 
 curl -fsSL https://raw.githubusercontent.com/palelunar/pdftrans-skill/main/install.sh | bash
 ~~~
 
-默认安装到检测到的客户端。在仓库目录执行 `./install.ps1 -Tool codex` 或 `./install.sh codex` 可单独安装，也可选择 `claude`、`opencode`、`dsh`。DSH 默认使用 `~/.dsh/skills`，可通过 `DSH_HOME` 指定根目录。旧版检出目录可用 `-Tool dsh -HarnessPath 路径` 或 `./install.sh dsh 路径`。
+默认安装到检测到的客户端。在仓库目录执行 `./install.ps1 -Tool codex` 或 `./install.sh codex` 可单独安装，也可选择 `opencode`、`dsh`。DSH 默认使用 `~/.dsh/skills`，可通过 `DSH_HOME` 指定根目录。旧版检出目录可用 `-Tool dsh -HarnessPath 路径` 或 `./install.sh dsh 路径`。
 
 更新前把有变化的同名文件备份到 `~/.pdftrans/backups/pdftrans/`，保留用户其他文件。安装后重启会话。手动安装可从发行包解压，把整个 `pdftrans/` 放进客户端的技能目录。
 

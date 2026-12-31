@@ -11,7 +11,6 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'pdftrans'
 CLIENTS = {
     'codex': '.agents/skills',
-    'claude': '.claude/skills',
     'opencode': '.config/opencode/skill',
     'dsh': '.dsh/skills',
 }
@@ -64,7 +63,7 @@ class InstallerTests(unittest.TestCase):
             self.assert_installed(home / 'checkout/.agents/skills')
             self.assertFalse((home / 'ignored').exists())
 
-            for path in ('.codex', '.claude', '.config/opencode'):
+            for path in ('.codex', '.config/opencode'):
                 (home / path).mkdir(parents=True)
             existing = home / CLIENTS['dsh'] / 'pdftrans'
             (existing / 'SKILL.md').write_text('obsolete', encoding='utf-8')

@@ -4,9 +4,9 @@
 
 Translate research PDFs with your agent and a local **Python + PyMuPDF** workflow. The agent translates complete passages, then PDFTrans writes them back around the existing figures, formulas and tables.
 
-Version 2 brings the previous Python Pro workflow to the standard edition. Codex, Claude Code, opencode and DSH now use one [pdftrans/](pdftrans/) directory. You can work in batches, keep a single resumable plan, inspect individual cells, and check the delivered PDF for missing content and link problems.
+Version 2 brings the previous Python Pro workflow to the standard edition. Codex, opencode and DSH now use one [pdftrans/](pdftrans/) directory. You can work in batches, keep a single resumable plan, inspect individual cells, and check the delivered PDF for missing content and link problems.
 
-[Download the skill](https://github.com/palelunar/pdftrans-skill/releases/download/v2.0.0/pdftrans-v2.0.0.zip) · [Rust edition](https://github.com/palelunar/pdftrans-pro) · [Changes](CHANGELOG.md)
+[Download the skill](https://github.com/palelunar/pdftrans-skill/releases/download/v2.0.1/pdftrans-v2.0.1.zip) · [Rust edition](https://github.com/palelunar/pdftrans-pro) · [Changes](CHANGELOG.md)
 
 ## Install or upgrade
 
@@ -20,7 +20,7 @@ irm https://raw.githubusercontent.com/palelunar/pdftrans-skill/main/install.ps1 
 curl -fsSL https://raw.githubusercontent.com/palelunar/pdftrans-skill/main/install.sh | bash
 ~~~
 
-The default installs into detected clients. From a checkout, run `./install.ps1 -Tool codex` or `./install.sh codex` to target one client. Other choices are `claude`, `opencode` and `dsh`. DSH uses `$DSH_HOME/skills` or `~/.dsh/skills`. A legacy checkout can use `-Tool dsh -HarnessPath PATH` or `./install.sh dsh PATH`.
+The default installs into detected clients. From a checkout, run `./install.ps1 -Tool codex` or `./install.sh codex` to target one client. Other choices are `opencode` and `dsh`. DSH uses `$DSH_HOME/skills` or `~/.dsh/skills`. A legacy checkout can use `-Tool dsh -HarnessPath PATH` or `./install.sh dsh PATH`.
 
 The installer backs up changed files in `~/.pdftrans/backups/pdftrans/` and leaves unrelated files alone. Restart the session after updating. For manual installation, extract the release and copy the entire `pdftrans/` folder into your client's skills directory.
 

@@ -1,15 +1,15 @@
-# pdftrans v2.0.0 - one package for every supported client.
+# pdftrans v2.0.1 - one package for every supported client.
 param(
-    [ValidateSet('all','codex','claude','opencode','dsh')]
+    [ValidateSet('all','codex','opencode','dsh')]
     [string]$Tool='all',
     [string]$HarnessPath
 )
 $ErrorActionPreference='Stop'
 $Name='pdftrans'
-$Version='2.0.0'
-$Asset='pdftrans-v2.0.0.zip'
-$Expected='37ab3036e2e830dd6a74d1064073e8d344110a035af2b3747bd06ba93aedec74'
-$Base='https://github.com/palelunar/pdftrans-skill/releases/download/v2.0.0'
+$Version='2.0.1'
+$Asset='pdftrans-v2.0.1.zip'
+$Expected='4faa12da583eaad17e0ed32ebd03133cc98c299a9c207883ba20df3c7787978c'
+$Base='https://github.com/palelunar/pdftrans-skill/releases/download/v2.0.1'
 $DshHome=$env:DSH_HOME
 if ([string]::IsNullOrWhiteSpace($DshHome)) { $DshHome=Join-Path $HOME '.dsh' }
 if ($DshHome -eq '~') { $DshHome=$HOME }
@@ -24,13 +24,11 @@ if ($HarnessPath) {
 }
 $Targets=[ordered]@{
     codex="$HOME/.agents/skills"
-    claude="$HOME/.claude/skills"
     opencode="$HOME/.config/opencode/skill"
     dsh=$DshSkills
 }
 $Detected=@{
     codex=(Test-Path -LiteralPath "$HOME/.codex" -PathType Container) -or (Test-Path -LiteralPath "$HOME/.agents" -PathType Container)
-    claude=Test-Path -LiteralPath "$HOME/.claude" -PathType Container
     opencode=Test-Path -LiteralPath "$HOME/.config/opencode" -PathType Container
     dsh=Test-Path -LiteralPath $DshHome -PathType Container
 }
@@ -96,7 +94,7 @@ try {
         Write-Host "[install] $Client -> $Dest ($Version)"
         $Installed=$true
     }
-    if (!$Installed) { Write-Warning 'No clients detected. Use -Tool codex, claude, opencode or dsh.' }
+    if (!$Installed) { Write-Warning 'No clients detected. Use -Tool codex, opencode or dsh.' }
     else { Write-Host 'Restart the client session to load the skill.' }
 } finally {
     if ($Stage -and (Test-Path -LiteralPath $Stage)) { Remove-Item -LiteralPath $Stage -Recurse -Force }

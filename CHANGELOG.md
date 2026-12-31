@@ -1,8 +1,8 @@
-# PDFTrans 2.0.0
+# PDFTrans 2.0.1
 
-One Python skill now serves Codex, Claude Code, opencode and DSH. This release brings the former Python Pro workflow to Standard with one resumable JSONL plan, compact batches, local previews, table and formula editing, and complete delivery checks.
+One Python skill now serves Codex, opencode and DSH. This release brings the former Python Pro workflow to Standard with one resumable JSONL plan, compact batches, local previews, table and formula editing, and complete delivery checks.
 
-- Install Python 3.10+ and PyMuPDF. Download `pdftrans-v2.0.0.zip` or use the installers in the README.
+- Install Python 3.10+ and PyMuPDF. Download `pdftrans-v2.0.1.zip` or use the installers in the README.
 - The installer saves changed files under `~/.pdftrans/backups/pdftrans/`. Unrelated local files are left in place.
 - Keep using your Python Pro plan with the original PDF. For older multi-file jobs, retain the [pre-v2 edition](https://github.com/palelunar/pdftrans-skill/tree/pre-v2). A Rust plan requires a different plan path.
 
