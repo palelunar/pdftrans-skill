@@ -16,3 +16,9 @@ Thumbs.db
 .idea/
 .vscode/
 .workbuddy/
+*.pdftrans/
+*.report.json
+*.pdf
+*.zip
+*.log
+/tmp/
